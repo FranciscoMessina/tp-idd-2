@@ -10,6 +10,10 @@ const Colecciones = {
 const DATABASE_URI = "mongodb://localhost:27017/";
 const DATABASE_NAME = "tpBancoIDD2";
 
+interface Cliente {
+  nombre: string;
+}
+
 export async function inicializarBaseDeDatos() {
   // Inicializamos la conexion a la base de datos
   try {
@@ -191,17 +195,9 @@ export async function extractoDeCuenta(
   return extractoDeCuenta;
 }
 
-export type DiaSemana =
-  | "lunes"
-  | "martes"
-  | "miercoles"
-  | "jueves"
-  | "viernes"
-  | "sabado"
-  | "domingo";
-
 // Punto 3.1.4d
 export async function volumenDeTransferencias(db: Db) {
+  // Yo aca agregaria un filtro de periodo, para eficientizar la consulta.
   const reporteDeTransferencias = await db
     .collection(Colecciones.Transacciones)
     .aggregate([
