@@ -4,7 +4,7 @@ const Colecciones = {
   Transacciones: "transacciones",
   Clientes: "clientes",
   Cuentas: "cuentas",
-  AlertasFraude: "alertas_fraude",
+  AlertasFraude: "alertas",
 };
 
 const DATABASE_URI = "mongodb://localhost:27017/";
@@ -86,10 +86,29 @@ export async function transaccionesInusualmenteAltas(db: Db, idCuenta: string) {
       },
       // Transformamos cada elemento del array $docs en documentos, para tener las 30 transacciones pero con el valor promedio adjunto.
       { $unwind: "$docs" },
+
+      // Combinamos los documentos con el promedio y le agregamos umbral y promedioUltimas30
+      {
+        $replaceRoot: {
+          newRoot: {
+            $mergeObjects: [
+              "$docs",
+              {
+                promedioUltimas30: "$promedio",
+                umbral: {
+                  $multiply: ["$promedio", 3],
+                },
+              },
+            ],
+          },
+        },
+      },
       // Aca buscamos solo las transacciones que su monto  supere 3 veces el promedio.
       {
         $match: {
-          $expr: { $gt: ["docs.monto", { $multiply: ["$promedio", 3] }] },
+          $expr: {
+            $gt: ["$monto", "$umbral"],
+          },
         },
       },
     ])
@@ -120,8 +139,8 @@ export async function cuentasConSaldoNegativo(db: Db) {
               $match: {
                 $expr: {
                   $eq: ["$cuentaOrigen", "$$numeroCuenta"],
-                  tipo: "debito",
                 },
+                tipo: "debito",
               },
             },
             { $sort: { fecha: -1 } },
@@ -165,12 +184,14 @@ export async function extractoDeCuenta(
         $addFields: {
           impactoSaldo: {
             // Revisamos si la transaccion es de salida o entrada
-            $cond: {
-              if: { $eq: ["$cuentaOrigen", idCuenta] },
-              // Si la transaccion origina en la cuenta, es negativo el impacto
-              then: { $multiply: ["$monto", -1] },
-              // Si no es positivo como estaba el dato original.
-              else: "$monto",
+            $expr: {
+              $cond: {
+                if: {
+                  $eq: ["$cuentaOrigen", 6969411484],
+                },
+                then: { $multiply: ["$monto", -1] },
+                else: "$monto",
+              },
             },
           },
         },
@@ -217,8 +238,11 @@ export async function volumenDeTransferencias(db: Db) {
             hora: { $hour: "$fecha" },
           },
           // Sumamos el monto de las operaciones que ocurren el mismo dia en la misma hora.
-          volumen_total: {
+          volumenTotal: {
             $sum: "$monto",
+          },
+          cantidad: {
+            $sum: 1,
           },
         },
       },

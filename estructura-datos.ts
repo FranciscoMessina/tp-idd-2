@@ -1,4 +1,5 @@
 export interface Cliente {
+  _id: string; // Mongo genera una automaticamente, pero para poder tener la misma en referencia para neo4j vamos a poner una nosotros.
   // Nombre del cliente
   nombre: string;
   // CUIT, CUIL o DNI
@@ -14,6 +15,7 @@ export interface Cliente {
 }
 
 export interface Cuenta {
+  _id: string; // Mongo genera una automaticamente, pero para poder tener la misma en referencia para neo4j vamos a poner una nosotros.
   // Numero de cuenta;
   numero: number;
   // Tipo:
@@ -27,6 +29,7 @@ export interface Cuenta {
 }
 
 export interface Transaccion {
+  _id: string; // Mongo genera una automaticamente, pero para poder tener la misma en referencia para neo4j vamos a poner una nosotros.
   tipo: "debito" | "credito" | "transferencia" | "servicio";
   monto: number;
   fechaYHora: Date;
@@ -35,14 +38,12 @@ export interface Transaccion {
   cuentaDestino?: number;
   descripcion?: string;
 
-  // Esto no lo pide en el PDF, pero yo lo agregaria
-  tarjetaUtilizada: string;
-
   canal: "app" | "cajero" | "sucursal";
 }
 
 export interface Tarjeta {
-  id: string;
+  _id: string; // Mongo genera una automaticamente, pero para poder tener la misma en referencia para neo4j vamos a poner una nosotros.
+
   numeroEnmascarado: string;
 
   tipo: "debito" | "credito";
@@ -58,6 +59,7 @@ export interface Tarjeta {
 }
 
 export interface AlertaFraude {
+  _id: string; // Mongo genera una automaticamente, pero para poder tener la misma en referencia para neo4j vamos a poner una nosotros.
   // id de la transferencia asociada a la alaerta
   idTransaccion: string;
 
@@ -73,6 +75,7 @@ export interface AlertaFraude {
 
 // Asumiendo que es un contacto para transferir.
 export interface Beneficiario {
+  _id: string; // Mongo genera una automaticamente, pero para poder tener la misma en referencia para neo4j vamos a poner una nosotros.
   nombre: string;
 
   alias: string;
