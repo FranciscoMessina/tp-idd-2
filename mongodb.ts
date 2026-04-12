@@ -10,10 +10,6 @@ const Colecciones = {
 const DATABASE_URI = "mongodb://localhost:27017/";
 const DATABASE_NAME = "tpBancoIDD2";
 
-interface Cliente {
-  nombre: string;
-}
-
 export async function inicializarBaseDeDatos() {
   // Inicializamos la conexion a la base de datos
   try {
@@ -49,6 +45,14 @@ export async function crearIndices(db: Db) {
   await db.collection(Colecciones.Cuentas).createIndex({
     saldoActual: 1,
   });
+
+  // Indice unico en numero de Cuenta (No podemos tener mas de una cuenta con el mismo numero.)
+  await db.collection(Colecciones.Cuentas).createIndex(
+    {
+      numero: 1,
+    },
+    { unique: true },
+  );
 
   // Indice para buscar alertas por tipo, ordenadas por riesgo descendiente
   await db.collection(Colecciones.AlertasFraude).createIndex({
