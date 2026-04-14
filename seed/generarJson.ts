@@ -18,7 +18,13 @@ function generarClientes(cantidad: number): Cliente[] {
 
     tipo: faker.helpers.arrayElement(["personaFisica", "empresa"]),
 
-    domicilio: `${faker.location.streetAddress()}, ${faker.location.city()}`,
+    domicilio: {
+      altura: faker.number.int({ min: 100, max: 15000 }),
+      calle: faker.location.street(),
+      localidad: faker.location.city(),
+      pais: "Argentina",
+      provincia: "Buenos Aires",
+    },
 
     fechaDeAlta: faker.date.past({ years: 5 }),
 
@@ -35,13 +41,15 @@ function generarCuentas(cantidad: number, clientesIds: string[]): Cuenta[] {
       "cuentaCorriente",
       "inversion",
     ]),
-    moneda: faker.helpers.arrayElement(["ARS", "ARS", "ARS", "USD"]), // Mayoría en pesos
+    moneda: faker.helpers.arrayElement(["ARS", "ARS", "ARS"]), // Mayoría en pesos
     saldoActual: faker.number.float({
       min: -10000,
       max: 5000000,
       fractionDigits: 2,
     }),
     estado: faker.helpers.arrayElement(["activa", "activa", "bloqueada"]),
+
+    tarjetas: [],
     clienteId: faker.helpers.arrayElement(clientesIds),
   }));
 }
@@ -95,6 +103,8 @@ function generarTransacciones(
     const tipo = faker.helpers.arrayElement([
       "debito",
       "credito",
+      "transferencia",
+      "transferencia",
       "transferencia",
       "servicio",
     ]);
@@ -168,7 +178,6 @@ function run() {
   const cuentasNumeros = cuentas.map((c) => c.numero);
 
   const tarjetas = generarTarjetas(cuentas);
-  const tarjetasIds = tarjetas.map((t) => t._id);
 
   const transacciones = generarTransacciones(5000, cuentasNumeros);
   const transaccionesIds = transacciones.map((t) => t._id);

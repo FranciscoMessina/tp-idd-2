@@ -8,6 +8,13 @@ export interface Cliente {
   tipo: "personaFisica" | "empresa";
   // Direccion de la empresa o persona.
   domicilio: string;
+  // {
+  //   calle: string;
+  //   altura: number;
+  //   localidad: string;
+  //   provincia: string;
+  //   pais: string;
+  // };
   // Fecha de creacion de la cuenta.
   fechaDeAlta: Date;
   // Puntaje crediticio.
@@ -21,11 +28,15 @@ export interface Cuenta {
   // Tipo:
   tipo: "cajaDeAhorro" | "cuentaCorriente" | "inversion";
   // Moneda de la cuenta
-  moneda: "ARS" | "USD";
+  moneda: "ARS";
   // Saldo actual
   saldoActual: number;
+
+  idCliente: string;
   // Estado?
-  estado: string;
+  estado: "activa" | "bloqueada";
+
+  // Aca podriamos tener las tarjetas como documentos internos del cliente/o cuenta
 }
 
 export interface Transaccion {
@@ -34,13 +45,15 @@ export interface Transaccion {
   monto: number;
   fechaYHora: Date;
   cuentaOrigen: number;
-  // Opcional si no es una transferencia.
+  // Opcional si no es una transferencia? .
   cuentaDestino?: number;
   descripcion?: string;
 
   canal: "app" | "cajero" | "sucursal";
 }
 
+// Tenemos la opcion de tener Tarjeta como una coleccion separada o de directamente tenerlas
+// dentro de la cuenta como documentos embebidos. (Como cada cuenta suele tener pocas tarjetas, tranquilamente podemos tenerlas como embebidas.)
 export interface Tarjeta {
   _id: string; // Mongo genera una automaticamente, pero para poder tener la misma en referencia para neo4j vamos a poner una nosotros.
 
@@ -81,4 +94,6 @@ export interface Beneficiario {
   alias: string;
 
   cbu: number;
+  
+  idCliente: string;
 }
